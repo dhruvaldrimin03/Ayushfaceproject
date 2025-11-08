@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>WebSocket Connection Test</h1>
+    <button id="startBtn">Start Test</button>
+    <button id="sendFrameBtn" disabled>Send Test Frame</button>
+    <div id="status"></div>
+    <div id="messages"></div>
+
+    <script>
+        let ws = null;
+        let sessionId = null;
+        let sequenceNo = 1;
+
+        document.getElementById('startBtn').addEventListener('click', async function() {
+            const status = document.getElementById('status');
+            const messages = document.getElementById('messages');
+            const sendFrameBtn = document.getElementById('sendFrameBtn');
+            
+            status.innerHTML = 'Creating session...';
+            
+            try {
+                // Create a test session
+                const sessionResponse = await fetch('http://localhost:8000/api/session/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: 'test-user',
+                        allowed_break_seconds: 1800
+                    })
+                });
+                
+                const sessionData = await sessionResponse.json();
+                sessionId = sessionData.session_id;
+                
+                status.innerHTML = `Session created: ${sessionId}<br>Connecting to WebSocket...`;
+                
+                // Connect to WebSocket
+                ws = new WebSocket(`ws://localhost:8000/api/presence-stream?session_id=${sessionId}`);
+                
+                ws.onopen = function() {
+                    status.innerHTML += '<br>WebSocket connected successfully!';
+                    messages.innerHTML += '<p>WebSocket connected</p>';
+                    sendFrameBtn.disabled = false;
+                };
+                
+                ws.onmessage = function(event) {
+                    messages.innerHTML += `<p>Received: ${event.data}</p>`;
+                };
+                
+                ws.onerror = function(error) {
+                    status.innerHTML += `<br>WebSocket error: ${error}`;
+                    messages.innerHTML += `<p>WebSocket error: ${error}</p>`;
+                };
+                
+                ws.onclose = function(event) {
+                    status.innerHTML += `<br>WebSocket disconnected: ${event.code} ${event.reason}`;
+                    messages.innerHTML += `<p>WebSocket closed: ${event.code} ${event.reason}</p>`;
+                    sendFrameBtn.disabled = true;
+                };
+                
+            } catch (error) {
+                status.innerHTML = `Error: ${error}`;
+                messages.innerHTML += `<p>Error: ${error}</p>`;
+            }
+        });
+
+        document.getElementById('sendFrameBtn').addEventListener('click', function() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                // Create a simple 10x10 black PNG image as base64
+                const testImage = 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
+                
+                const testData = {
+                    sequence_no: sequenceNo++,
+                    image_base64: testImage
+                };
+                
+                ws.send(JSON.stringify(testData));
+                document.getElementById('messages').innerHTML += `<p>Sent frame ${testData.sequence_no}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

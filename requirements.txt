@@ -1,0 +1,21 @@
+# Consolidated Python requirements for the project
+# Includes backend packages (from backend/requirements.txt) plus test client deps
+
+fastapi==0.115.2
+uvicorn[standard]==0.30.6
+opencv-contrib-python==4.10.0.84
+numpy==2.1.1
+pydantic==2.11.7
+python-multipart==0.0.9
+Pillow==10.4.0
+
+# Websocket/test client libraries used by test_websocket.py
+websockets==11.0.3
+aiohttp==3.9.4
+
+# Notes:
+# - opencv-contrib-python includes the contrib modules (cv2.face) used by the project.
+# - If you prefer, you can use a virtual environment before installing:
+#   python -m venv .venv
+#   .\.venv\Scripts\Activate.ps1
+#   python -m pip install -r requirements.txt
