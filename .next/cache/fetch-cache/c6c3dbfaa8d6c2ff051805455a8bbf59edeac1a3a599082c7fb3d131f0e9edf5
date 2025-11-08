@@ -1,0 +1,1 @@
+{"kind":"FETCH","data":{"headers":{"content-length":"28","content-type":"application/json","date":"Fri, 03 Oct 2025 14:10:07 GMT","server":"uvicorn"},"body":"eyJpdGVtcyI6W10sInRvdGFsX3VzZXJzIjowfQ==","status":200,"url":"http://localhost:8000/api/report"},"revalidate":31536000,"tags":[]}
